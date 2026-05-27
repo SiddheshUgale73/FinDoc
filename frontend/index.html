@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinDoc - Premium Financial Document Management System</title>
+    <!-- Modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glowing gradients -->
+    <div class="gradient-bg">
+        <div class="g1"></div>
+        <div class="g2"></div>
+        <div class="g3"></div>
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="main-header glass">
+        <div class="logo">
+            <span class="glow-text">FinDoc</span> <small class="logo-sub">RAG System</small>
+        </div>
+        <div class="nav-actions" id="nav-actions">
+            <!-- Dynamic logout / statuses resolved in JS -->
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- AUTHENTICATION STATE: LOGGED OUT -->
+        <section id="auth-section" class="auth-wrapper active">
+            <div class="auth-card glass">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" id="tab-login" onclick="toggleAuthTab('login')">Sign In</button>
+                    <button class="tab-btn" id="tab-register" onclick="toggleAuthTab('register')">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)">
+                    <h2>Welcome Back</h2>
+                    <p class="subtitle">Access your financial archives</p>
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" required placeholder="name@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="submit-btn gradient-btn">Sign In</button>
+                    <p id="login-error" class="error-msg"></p>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form" onsubmit="handleRegister(event)">
+                    <h2>Create Account</h2>
+                    <p class="subtitle">Secure your financial document management</p>
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" required placeholder="name@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-name">Full Name</label>
+                        <input type="text" id="reg-name" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-company">Company Name</label>
+                        <input type="text" id="reg-company" placeholder="Acme Corp">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="submit-btn gradient-btn">Get Started</button>
+                    <p id="register-error" class="error-msg"></p>
+                    <p id="register-success" class="success-msg"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- APPLICATION STATE: LOGGED IN -->
+        <section id="dashboard-section" class="dashboard-grid">
+            
+            <!-- LEFT PANEL: Profiles, Roles & Admin Controls -->
+            <div class="panel-left">
+                <!-- User Profile & Roles Summary (Glass Panel) -->
+                <div class="card glass status-card">
+                    <div class="card-header">
+                        <h3>Identity Profile</h3>
+                        <span class="badge role-badge" id="user-role-badge">Guest</span>
+                    </div>
+                    <div class="user-meta" id="user-meta-panel">
+                        <p><strong>Email:</strong> <span id="user-email">--</span></p>
+                        <p><strong>Company:</strong> <span id="user-company">--</span></p>
+                        <p class="user-perms-title">Resolved Permissions</p>
+                        <div class="perms-list" id="user-permissions-list">
+                            <!-- Chunks of permission strings mapped via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Management Console (Visible ONLY to Admin role) -->
+                <div class="card glass admin-card" id="admin-panel" style="display: none;">
+                    <div class="card-header border-glow-pink">
+                        <h3 class="gradient-text-pink">Admin Management Console</h3>
+                    </div>
+                    <form id="role-assign-form" class="panel-form" onsubmit="handleRoleAssignment(event)">
+                        <p class="subtitle">Assign permissions to local user IDs</p>
+                        <div class="form-group">
+                            <label for="assign-user-id">User ID (Integer)</label>
+                            <input type="number" id="assign-user-id" required placeholder="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="assign-role-name">System Role</label>
+                            <select id="assign-role-name" required>
+                                <option value="Financial Analyst">Financial Analyst</option>
+                                <option value="Auditor">Auditor</option>
+                                <option value="Client">Client</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="submit-btn gradient-btn-pink">Assign Role</button>
+                        <p id="role-success" class="success-msg"></p>
+                        <p id="role-error" class="error-msg"></p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: RAG Semantic Search & Ingestion list -->
+            <div class="panel-right">
+                
+                <!-- RAG Semantic Search Hub -->
+                <div class="card glass search-card">
+                    <div class="card-header">
+                        <h3>RAG Semantic Search Hub</h3>
+                    </div>
+                    <form id="rag-search-form" class="search-form-row" onsubmit="handleSemanticSearch(event)">
+                        <div class="search-input-wrapper">
+                            <input type="text" id="search-query" required placeholder="Ask a financial question... e.g. software subscription invoice total">
+                            <button type="submit" class="search-submit-btn">Search</button>
+                        </div>
+                        
+                        <!-- Collapsible filters -->
+                        <div class="search-filters">
+                            <div class="filter-group">
+                                <label for="search-filter-company">Filter Company</label>
+                                <input type="text" id="search-filter-company" placeholder="Acme Corp">
+                            </div>
+                            <div class="filter-group">
+                                <label for="search-filter-type">Document Type</label>
+                                <select id="search-filter-type">
+                                    <option value="">All Types</option>
+                                    <option value="invoice">invoice</option>
+                                    <option value="report">report</option>
+                                    <option value="contract">contract</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <!-- Search Results Area -->
+                    <div class="search-results-wrapper" id="search-results-area" style="display: none;">
+                        <h4>Reranked Matches (Top 5 Chunks)</h4>
+                        <div class="results-list" id="search-results-list">
+                            <!-- Injected dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Manager: Uploads & Archive List -->
+                <div class="card glass documents-card">
+                    <div class="card-header-row">
+                        <h3>Document Repository</h3>
+                        <!-- Upload collapse trigger (Analyst / Admin only) -->
+                        <button class="action-btn gradient-btn" id="upload-panel-toggle" onclick="toggleUploadDrawer()">Upload PDF</button>
+                    </div>
+
+                    <!-- Hidden Ingest Drawer (Analyst / Admin restricted) -->
+                    <div class="upload-drawer glass" id="upload-drawer" style="display: none;">
+                        <form id="upload-form" class="upload-form-grid" onsubmit="handleFileUpload(event)">
+                            <div class="form-group">
+                                <label for="up-title">Document Title</label>
+                                <input type="text" id="up-title" required placeholder="Invoice-2026-001">
+                            </div>
+                            <div class="form-group">
+                                <label for="up-company">Target Company Name</label>
+                                <input type="text" id="up-company" required placeholder="Acme Corp">
+                            </div>
+                            <div class="form-group">
+                                <label for="up-type">Document Type</label>
+                                <select id="up-type" required>
+                                    <option value="invoice">Invoice</option>
+                                    <option value="report">Report</option>
+                                    <option value="contract">Contract</option>
+                                </select>
+                            </div>
+                            <!-- Styled Drag & Drop Zone -->
+                            <div class="form-group dropzone-wrapper">
+                                <label>PDF Document File</label>
+                                <div class="dropzone" id="pdf-dropzone" onclick="triggerFileInput()">
+                                    <input type="file" id="up-file" accept="application/pdf" style="display: none;" onchange="handleFileSelect(event)">
+                                    <div class="dropzone-prompt">
+                                        <span class="upload-icon">📂</span>
+                                        <p id="dropzone-text">Drag & Drop your PDF file here or <span>browse</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="submit-btn gradient-btn">Upload & Index (RAG)</button>
+                            <p id="upload-status" class="success-msg"></p>
+                            <p id="upload-error" class="error-msg"></p>
+                        </form>
+                    </div>
+
+                    <!-- Main List Grid -->
+                    <div class="documents-list-wrapper">
+                        <div class="table-loading" id="docs-loading">Scanning database archive...</div>
+                        <div class="docs-table-wrapper" id="docs-table-container" style="display: none;">
+                            <table class="docs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Company</th>
+                                        <th>Type</th>
+                                        <th>Uploaded Date</th>
+                                        <th class="align-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="documents-tbody">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
+                            <div id="docs-empty-state" class="empty-state" style="display: none;">
+                                No indexable documents discovered.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- POPUP MODAL: Context Sequential Explorer -->
+    <div class="modal-overlay" id="context-modal" onclick="closeContextModal(event)">
+        <div class="modal-card glass" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modal-doc-title">Document Details</h3>
+                    <p class="subtitle" id="modal-doc-subtitle">Chunk sequence list (RAG segments)</p>
+                </div>
+                <button class="close-modal-btn" onclick="closeContextModal(event)">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-context-body">
+                <!-- Sequential scrolls injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

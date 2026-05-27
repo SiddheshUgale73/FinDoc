@@ -1,0 +1,41 @@
+# Python virtual environment
+venv/
+.venv/
+env/
+ENV/
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+findoc_db.db
+
+# Qdrant local storage
+qdrant_storage/
+
+# Environment configurations and secrets
+.env
+.env.local
+.env.*.local
+
+# Local file uploads
+uploads/
+workspace/uploads/
+
+# IDE configurations
+.vscode/
+.idea/
+.gemini/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini

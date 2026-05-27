@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # Relational database service
+  postgres:
+    image: postgres:15-alpine
+    container_name: findoc_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-findoc_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-findoc_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Qdrant Vector database service (used for storing document text embeddings)
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: findoc_qdrant
+    restart: always
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  # FastAPI Web Application service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: findoc_api
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_SERVER=postgres
+      - QDRANT_HOST=qdrant
+    volumes:
+      - .:/workspace
+      - uploads_data:/workspace/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+
+volumes:
+  postgres_data:
+    driver: local
+  qdrant_data:
+    driver: local
+  uploads_data:
+    driver: local
